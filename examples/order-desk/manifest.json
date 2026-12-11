@@ -1,0 +1,31 @@
+{
+  "id": "order-desk",
+  "name": "Order Desk",
+  "version": "1.0.0",
+  "publisher": "Your company",
+  "category": "Orders and shipping",
+  "tagline": "Your unfulfilled orders and this week's sales at a glance.",
+  "description": "A queue of orders waiting to be sent and a chart of the last seven days.",
+  "icon": {
+    "glyph": "OD",
+    "colour": "#2f4f8f"
+  },
+  "scopes": [
+    "read_orders",
+    "read_analytics"
+  ],
+  "surfaces": {
+    "admin": {
+      "pages": [
+        {
+          "id": "queue",
+          "title": "To send"
+        },
+        {
+          "id": "week",
+          "title": "This week"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "low-stock-board",
+  "name": "Low Stock Board",
+  "version": "1.0.0",
+  "publisher": "Your company",
+  "category": "Store management",
+  "tagline": "See every product that is about to sell out.",
+  "description": "Lists active products under a stock threshold you choose.",
+  "icon": {
+    "glyph": "LS",
+    "colour": "#1f6f5c"
+  },
+  "scopes": [
+    "read_store",
+    "read_products",
+    "app_storage"
+  ],
+  "surfaces": {
+    "admin": {
+      "pages": [
+        {
+          "id": "board",
+          "title": "Board"
+        }
+      ]
+    }
+  },
+  "settings": [
+    {
+      "type": "number",
+      "key": "threshold",
+      "label": "Low stock below",
+      "default": 5,
+      "min": 1
+    }
+  ]
+}

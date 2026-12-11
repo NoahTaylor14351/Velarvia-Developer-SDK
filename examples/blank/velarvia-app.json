@@ -1,0 +1,29 @@
+{
+  "format": "velarvia-app@1",
+  "manifest": {
+    "id": "my-app",
+    "name": "My App",
+    "version": "0.1.0",
+    "publisher": "Your company",
+    "category": "Store management",
+    "tagline": "A short line about what it does.",
+    "description": "A longer description of the app.",
+    "scopes": [
+      "read_store"
+    ],
+    "surfaces": {
+      "admin": {
+        "pages": [
+          {
+            "id": "home",
+            "title": "Home"
+          }
+        ]
+      }
+    }
+  },
+  "html": "<div class=\"vx-page\"><header class=\"vx-page-header\"><h1>Hello</h1><p class=\"vx-text-muted\" id=\"store\">Loading…</p></header></div>",
+  "script": "velarvia.ready(({ store }) => {\n  document.getElementById(\"store\").textContent = \"Running in \" + store.name;\n});",
+  "css": "",
+  "flows": []
+}

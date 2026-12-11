@@ -1,0 +1,22 @@
+{
+  "id": "my-app",
+  "name": "My App",
+  "version": "0.1.0",
+  "publisher": "Your company",
+  "category": "Store management",
+  "tagline": "A short line about what it does.",
+  "description": "A longer description of the app.",
+  "scopes": [
+    "read_store"
+  ],
+  "surfaces": {
+    "admin": {
+      "pages": [
+        {
+          "id": "home",
+          "title": "Home"
+        }
+      ]
+    }
+  }
+}

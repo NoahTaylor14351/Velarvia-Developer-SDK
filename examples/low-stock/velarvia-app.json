@@ -1,0 +1,44 @@
+{
+  "format": "velarvia-app@1",
+  "manifest": {
+    "id": "low-stock-board",
+    "name": "Low Stock Board",
+    "version": "1.0.0",
+    "publisher": "Your company",
+    "category": "Store management",
+    "tagline": "See every product that is about to sell out.",
+    "description": "Lists active products under a stock threshold you choose.",
+    "icon": {
+      "glyph": "LS",
+      "colour": "#1f6f5c"
+    },
+    "scopes": [
+      "read_store",
+      "read_products",
+      "app_storage"
+    ],
+    "surfaces": {
+      "admin": {
+        "pages": [
+          {
+            "id": "board",
+            "title": "Board"
+          }
+        ]
+      }
+    },
+    "settings": [
+      {
+        "type": "number",
+        "key": "threshold",
+        "label": "Low stock below",
+        "default": 5,
+        "min": 1
+      }
+    ]
+  },
+  "html": "",
+  "script": "velarvia.ready(async ({ store }) => {\n  const { h, render } = velarvia;\n  render(h(\"div\", { class: \"vx-stack\" }, h(\"div\", { class: \"vx-skeleton\" }), h(\"div\", { class: \"vx-skeleton\" })));\n\n  try {\n    const saved = (await velarvia.storage.read(\"settings\")) || {};\n    const threshold = saved.threshold || 5;\n    const page = await velarvia.products.list({ status: \"active\", limit: 100 });\n    const low = page.items.filter((product) => product.stock < threshold).sort((a, b) => a.stock - b.stock);\n\n    render(\n      h(\"div\", { class: \"vx-page\" },\n        h(\"header\", { class: \"vx-page-header\" },\n          h(\"h1\", null, \"Low stock\"),\n          h(\"p\", { class: \"vx-text-muted\" }, low.length + \" of \" + page.total + \" active products in \" + store.name + \" are under \" + threshold)),\n        low.length\n          ? h(\"div\", { class: \"vx-table-wrap\" },\n              h(\"table\", { class: \"vx-table\" },\n                h(\"thead\", null, h(\"tr\", null, h(\"th\", null, \"Product\"), h(\"th\", null, \"SKU\"), h(\"th\", null, \"Stock\"), h(\"th\", null, \"Price\"))),\n                h(\"tbody\", null, low.map((product) =>\n                  h(\"tr\", null,\n                    h(\"td\", null, product.title),\n                    h(\"td\", { class: \"vx-mono\" }, product.sku || \"—\"),\n                    h(\"td\", null, h(\"span\", { class: \"vx-badge\", \"data-tone\": product.stock === 0 ? \"critical\" : \"warning\" }, String(product.stock))),\n                    h(\"td\", null, velarvia.money(product.priceMinor)))))))\n          : h(\"div\", { class: \"vx-empty\" }, h(\"strong\", null, \"Nothing is low\"), h(\"p\", null, \"Every active product has at least \" + threshold + \" in stock.\"))\n      )\n    );\n  } catch (error) {\n    render(h(\"div\", { class: \"vx-banner\", \"data-tone\": \"critical\" }, h(\"strong\", null, \"Products could not be loaded\"), h(\"p\", null, error.message)));\n  }\n});\n",
+  "css": "",
+  "flows": []
+}

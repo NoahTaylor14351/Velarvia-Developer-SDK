@@ -1,0 +1,101 @@
+{
+  "format": "velarvia-app@1",
+  "manifest": {
+    "id": "new-customer-tagger",
+    "name": "New Customer Tagger",
+    "version": "1.0.0",
+    "publisher": "Your company",
+    "category": "Marketing and conversion",
+    "tagline": "Tags every new customer so you can welcome them.",
+    "description": "Adds the tag new-customer to customers who have no tags yet.",
+    "scopes": [
+      "read_customers",
+      "write_customers"
+    ],
+    "events": [
+      "customer.created"
+    ]
+  },
+  "html": "",
+  "script": "",
+  "css": "",
+  "flows": [
+    {
+      "id": "tag-new-customers",
+      "name": "Tag new customers",
+      "nodes": [
+        {
+          "id": "trigger",
+          "type": "trigger.event",
+          "x": 40,
+          "y": 80,
+          "config": {
+            "event": "customer.created"
+          }
+        },
+        {
+          "id": "customers",
+          "type": "data.customers",
+          "x": 300,
+          "y": 80,
+          "config": {
+            "tag": "",
+            "limit": 20
+          }
+        },
+        {
+          "id": "untagged",
+          "type": "logic.filter",
+          "x": 560,
+          "y": 80,
+          "config": {
+            "field": "tags",
+            "operator": "empty",
+            "value": ""
+          }
+        },
+        {
+          "id": "tag",
+          "type": "action.tagCustomers",
+          "x": 820,
+          "y": 80,
+          "config": {
+            "tag": "new-customer",
+            "mode": "add"
+          }
+        },
+        {
+          "id": "log",
+          "type": "action.notify",
+          "x": 1080,
+          "y": 80,
+          "config": {
+            "message": "Tagged {{count}} new customers"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "trigger",
+          "port": "out",
+          "to": "customers"
+        },
+        {
+          "from": "customers",
+          "port": "out",
+          "to": "untagged"
+        },
+        {
+          "from": "untagged",
+          "port": "out",
+          "to": "tag"
+        },
+        {
+          "from": "tag",
+          "port": "out",
+          "to": "log"
+        }
+      ]
+    }
+  ]
+}

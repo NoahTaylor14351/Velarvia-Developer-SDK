@@ -1,0 +1,16 @@
+{
+  "id": "new-customer-tagger",
+  "name": "New Customer Tagger",
+  "version": "1.0.0",
+  "publisher": "Your company",
+  "category": "Marketing and conversion",
+  "tagline": "Tags every new customer so you can welcome them.",
+  "description": "Adds the tag new-customer to customers who have no tags yet.",
+  "scopes": [
+    "read_customers",
+    "write_customers"
+  ],
+  "events": [
+    "customer.created"
+  ]
+}

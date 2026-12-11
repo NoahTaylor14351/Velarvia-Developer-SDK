@@ -1,0 +1,43 @@
+{
+  "name": "@velarvia/app-sdk",
+  "version": "1.0.0",
+  "description": "Build apps for Velarvia stores: dashboard pages, event-driven flows and one typed, permissioned data API.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "homepage": "https://velarvia.co.uk/developer",
+  "exports": {
+    ".": "./src/index.ts",
+    "./react": "./src/react.tsx",
+    "./ui": "./src/ui.tsx"
+  },
+  "files": [
+    "src",
+    "examples",
+    "scripts"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bundle": "node scripts/bundle.mjs"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "zod": ">=4"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^26.0.0",
+    "@types/react": "^19.3.0",
+    "react": "^19.3.0",
+    "typescript": "^6.0.0",
+    "vitest": "^3.1.0",
+    "zod": "^4.6.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

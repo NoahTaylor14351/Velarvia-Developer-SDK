@@ -1,0 +1,38 @@
+{
+  "format": "velarvia-app@1",
+  "manifest": {
+    "id": "order-desk",
+    "name": "Order Desk",
+    "version": "1.0.0",
+    "publisher": "Your company",
+    "category": "Orders and shipping",
+    "tagline": "Your unfulfilled orders and this week's sales at a glance.",
+    "description": "A queue of orders waiting to be sent and a chart of the last seven days.",
+    "icon": {
+      "glyph": "OD",
+      "colour": "#2f4f8f"
+    },
+    "scopes": [
+      "read_orders",
+      "read_analytics"
+    ],
+    "surfaces": {
+      "admin": {
+        "pages": [
+          {
+            "id": "queue",
+            "title": "To send"
+          },
+          {
+            "id": "week",
+            "title": "This week"
+          }
+        ]
+      }
+    }
+  },
+  "html": "",
+  "script": "const { h, render } = velarvia;\n\nfunction loading() {\n  render(h(\"div\", { class: \"vx-stack\" }, h(\"div\", { class: \"vx-skeleton\" }), h(\"div\", { class: \"vx-skeleton\" }), h(\"div\", { class: \"vx-skeleton\" })));\n}\nfunction failure(error, retry) {\n  render(h(\"div\", { class: \"vx-banner\", \"data-tone\": \"critical\" },\n    h(\"strong\", null, \"This page could not be loaded\"),\n    h(\"p\", null, error.message),\n    h(\"div\", { class: \"vx-actions\" }, h(\"button\", { class: \"vx-button\", onClick: retry }, \"Try again\"))));\n}\n\nasync function queue() {\n  loading();\n  try {\n    const page = await velarvia.orders.list({ fulfilment: \"unfulfilled\", limit: 50 });\n    const oldest = page.items[page.items.length - 1];\n    render(h(\"div\", { class: \"vx-page\" },\n      h(\"header\", { class: \"vx-page-header\" }, h(\"h1\", null, \"To send\"), h(\"p\", { class: \"vx-text-muted\" }, page.total + \" unfulfilled orders\")),\n      h(\"div\", { class: \"vx-grid\" },\n        h(\"div\", { class: \"vx-stat\" }, h(\"span\", null, \"Waiting\"), h(\"strong\", null, String(page.total))),\n        h(\"div\", { class: \"vx-stat\" }, h(\"span\", null, \"Oldest\"), h(\"strong\", null, oldest ? new Date(oldest.createdAt).toLocaleDateString(\"en-GB\") : \"—\"))),\n      page.items.length\n        ? h(\"div\", { class: \"vx-table-wrap\" }, h(\"table\", { class: \"vx-table\" },\n            h(\"thead\", null, h(\"tr\", null, h(\"th\", null, \"Order\"), h(\"th\", null, \"Customer\"), h(\"th\", null, \"Total\"))),\n            h(\"tbody\", null, page.items.map((order) => h(\"tr\", null,\n              h(\"td\", null, \"#\" + order.number),\n              h(\"td\", null, order.customerName || order.customerEmail || \"Guest\"),\n              h(\"td\", null, velarvia.money(order.totalMinor, order.currency)))))))\n        : h(\"div\", { class: \"vx-empty\" }, h(\"strong\", null, \"All caught up\"), h(\"p\", null, \"No orders are waiting.\")),\n      h(\"div\", { class: \"vx-actions\" }, h(\"button\", { class: \"vx-button\", \"data-variant\": \"plain\", onClick: () => velarvia.ui.navigate(\"week\") }, \"See this week\"))));\n  } catch (error) { failure(error, queue); }\n}\n\nasync function week() {\n  loading();\n  try {\n    const to = new Date();\n    const from = new Date(to.getTime() - 6 * 86400000);\n    const day = (date) => date.toISOString().slice(0, 10);\n    const report = await velarvia.analytics.sales({ from: day(from), to: day(to) });\n    const best = Math.max(1, ...report.days.map((entry) => entry.revenueMinor));\n    render(h(\"div\", { class: \"vx-page\" },\n      h(\"header\", { class: \"vx-page-header\" }, h(\"h1\", null, \"This week\"), h(\"p\", { class: \"vx-text-muted\" }, report.totals.orders + \" orders · \" + velarvia.money(report.totals.revenueMinor, report.currency))),\n      h(\"div\", { class: \"vx-card\" }, h(\"h2\", null, \"Revenue by day\"),\n        h(\"div\", { class: \"vx-stack\" }, report.days.map((entry) => h(\"div\", null,\n          h(\"div\", { class: \"vx-inline\", style: { justifyContent: \"space-between\" } }, h(\"span\", null, entry.day), h(\"span\", null, velarvia.money(entry.revenueMinor, report.currency))),\n          h(\"div\", { class: \"vx-progress\", role: \"img\", \"aria-label\": entry.day + \": \" + velarvia.money(entry.revenueMinor, report.currency) }, h(\"i\", { style: { width: (entry.revenueMinor / best) * 100 + \"%\" } }))))))));\n  } catch (error) { failure(error, week); }\n}\n\nvelarvia.ready(({ app }) => {\n  if (app.page === \"week\") week();\n  else queue();\n});",
+  "css": "",
+  "flows": []
+}
