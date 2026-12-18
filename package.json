@@ -1,6 +1,6 @@
 {
   "name": "@velarvia/app-sdk",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Build apps for Velarvia stores: dashboard pages, event-driven flows and one typed, permissioned data API.",
   "license": "UNLICENSED",
   "type": "module",

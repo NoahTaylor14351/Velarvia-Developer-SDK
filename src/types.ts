@@ -110,5 +110,12 @@ export type TrafficReport = {
 
 export type Page<T> = { items: T[]; total: number; offset: number; limit: number };
 
+/** One product in analytics.topProducts, ranked by revenue after line discounts. */
+export type TopProduct = { productId: string; title: string; sku: string; units: number; revenueMinor: number; orders: number };
+export type TopProductsReport = { from: string; to: string; currency: string; items: TopProduct[] };
+
+/** A product, or one variant of it, at or under the stock threshold. */
+export type LowStockItem = { productId: string; variantId: string | null; title: string; sku: string; stock: number };
+
 export type JsonValue = string | number | boolean | null | JsonValue[] | { [key: string]: JsonValue };
 export type StorageEntry = { key: string; value: JsonValue; updatedAt: string };

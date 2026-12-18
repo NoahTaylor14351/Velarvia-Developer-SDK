@@ -10,9 +10,9 @@ export const scopes = {
   read_orders: "See orders, line items, totals and fulfilment status.",
   read_customers: "See customer names, email addresses, tags and notes.",
   write_customers: "Change customer tags and notes.",
-  read_inventory: "See stock movements and their reasons.",
+  read_inventory: "See low stock and stock movements with their reasons.",
   read_promotions: "See discount codes and automatic offers.",
-  read_analytics: "See sales and storefront traffic reports.",
+  read_analytics: "See sales, best sellers and storefront traffic reports.",
   app_storage: "Keep the app's own records in your store database.",
 } as const;
 

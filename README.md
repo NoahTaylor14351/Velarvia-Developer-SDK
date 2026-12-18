@@ -12,7 +12,7 @@ Dashboard pages with your own interface, automations that run when orders and cu
 ---
 
 > [!NOTE]
-> **Early release (1.0.0).** Custom apps install on one store at a time. Publishing third-party apps to the Velarvia App Store is planned and not open yet. See [What works today](#what-works-today) before you build.
+> **Early release (1.1.0).** Custom apps install on one store at a time. Publishing third-party apps to the Velarvia App Store is planned and not open yet. See [What works today](#what-works-today) before you build.
 
 ## Contents
 
@@ -31,6 +31,7 @@ Dashboard pages with your own interface, automations that run when orders and cu
 - [Limits](#limits)
 - [What works today](#what-works-today)
 - [Repository layout](#repository-layout)
+- [Changelog](#changelog)
 - [Support and security](#support-and-security)
 
 ## What you can build
@@ -172,10 +173,13 @@ Call a method from a page as `velarvia.<group>.<action>(params)`, or as `velarvi
 | `orders.list` | `read_orders` | Orders, newest first. Filter by date (inclusive, UTC) and fulfilment. |
 | `orders.get` | `read_orders` | One order with its line items. |
 | `customers.list` | `read_customers` | Customers, newest first. Search matches name or email. |
+| `customers.get` | `read_customers` | One customer, with the version to pass to `customers.update`. |
 | `customers.update` | `write_customers` | Replace a customer's tags or notes. Pass the version you read. |
 | `inventory.movements` | `read_inventory` | Recorded stock changes, newest first. |
+| `inventory.lowStock` | `read_inventory` | Products and variants at or under a stock threshold. |
 | `promotions.list` | `read_promotions` | Discount codes and automatic offers. |
 | `analytics.sales` | `read_analytics` | Paid orders, revenue and units by day for up to 366 days. |
+| `analytics.topProducts` | `read_analytics` | Best sellers in a date range, ranked by revenue. |
 | `analytics.traffic` | `read_analytics` | Storefront visits by day for the last 7, 30 or 90 days. |
 | `storage.get` | `app_storage` | Read one of the app's records. `null` when the key has never been set. |
 | `storage.set` | `app_storage` | Create or replace one record (JSON, up to 256 KB). |
@@ -196,9 +200,9 @@ Ask only for what the app needs. Merchants see this list, in these words, before
 | `read_orders` | See orders, line items, totals and fulfilment status. |
 | `read_customers` | See customer names, email addresses, tags and notes. |
 | `write_customers` | Change customer tags and notes. |
-| `read_inventory` | See stock movements and their reasons. |
+| `read_inventory` | See low stock and stock movements with their reasons. |
 | `read_promotions` | See discount codes and automatic offers. |
-| `read_analytics` | See sales and storefront traffic reports. |
+| `read_analytics` | See sales, best sellers and storefront traffic reports. |
 | `app_storage` | Keep the app's own records in your store database. |
 
 ## Events
@@ -340,6 +344,12 @@ tests/             Vitest suites for the SDK and the examples
 ```
 
 The package is TypeScript source; use it with a bundler or a runtime that understands TypeScript. It is not published to npm yet.
+
+## Changelog
+
+**1.1.0 (18 December 2026)**: three new methods, `customers.get`, `inventory.lowStock` and `analytics.topProducts`. No new scopes. A store answers them once its merchant has updated the store database. `useQuery` no longer shows the previous request's error while a new one is loading.
+
+**1.0.0 (11 December 2026)**: first public release.
 
 ## Support and security
 

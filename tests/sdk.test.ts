@@ -43,6 +43,20 @@ describe("data API", () => {
     expect((await client.products.list({ limit: 5 })).items).toHaveLength(5);
     await expect(client.orders.list()).rejects.toMatchObject({ code: "scope_denied" });
   });
+  it("answers the 1.1 methods from the fake store", async () => {
+    const data = createFakeDataset();
+    const client = createClient(fakeTransport(data));
+    const customer = data.customers[0];
+    expect(await client.customers.get({ id: customer.id })).toMatchObject({ id: customer.id, version: customer.version });
+    const low = await client.inventory.lowStock({ threshold: 10 });
+    expect(low.items.every((item) => item.stock <= 10)).toBe(true);
+    expect(low.items.map((item) => item.stock)).toEqual(low.items.map((item) => item.stock).sort((a, b) => a - b));
+    const today = new Date().toISOString().slice(0, 10);
+    const from = new Date(Date.now() - 90 * 86400000).toISOString().slice(0, 10);
+    const top = await client.analytics.topProducts({ from, to: today, limit: 5 });
+    expect(top.items.length).toBeGreaterThan(0);
+    expect(top.items.map((item) => item.revenueMinor)).toEqual(top.items.map((item) => item.revenueMinor).sort((a, b) => b - a));
+  });
   it("refuses stale writes", async () => {
     const data = createFakeDataset();
     const client = createClient(fakeTransport(data));

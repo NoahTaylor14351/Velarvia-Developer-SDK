@@ -195,6 +195,8 @@ function execute(data: FakeDataset, method: MethodName, params: Record<string, u
         params,
       );
     }
+    case "customers.get":
+      return find(data.customers, params.id);
     case "customers.update": {
       const customer = find(data.customers, params.id);
       if (customer.version !== params.version) throw new VelarviaError("conflict");
@@ -211,8 +213,38 @@ function execute(data: FakeDataset, method: MethodName, params: Record<string, u
           .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
         params,
       );
+    case "inventory.lowStock": {
+      const threshold = Number(params.threshold ?? 5);
+      const active = new Map(data.products.filter((product) => product.status === "active").map((product) => [product.id, product]));
+      const low = [
+        ...[...active.values()].filter((product) => !product.hasVariants && product.stock <= threshold)
+          .map((product) => ({ productId: product.id, variantId: null, title: product.title, sku: product.sku, stock: product.stock })),
+        ...data.variants.filter((variant) => active.get(variant.productId)?.hasVariants && variant.stock <= threshold)
+          .map((variant) => ({ productId: variant.productId, variantId: variant.id, title: `${active.get(variant.productId)!.title} · ${variant.title}`, sku: variant.sku, stock: variant.stock })),
+      ].sort((a, b) => a.stock - b.stock || a.title.localeCompare(b.title));
+      return { ...page(low, params), threshold };
+    }
     case "promotions.list":
       return data.promotions;
+    case "analytics.topProducts": {
+      const from = String(params.from), to = String(params.to);
+      const ranked = new Map<string, { productId: string; title: string; sku: string; units: number; revenueMinor: number; orders: number }>();
+      for (const order of data.orders) {
+        const day = dayOf(order.createdAt);
+        if (day < from || day > to) continue;
+        const seen = new Set<string>();
+        for (const item of order.items ?? []) {
+          if (!item.productId) continue;
+          const entry = ranked.get(item.productId) ?? { productId: item.productId, title: item.title, sku: item.sku, units: 0, revenueMinor: 0, orders: 0 };
+          entry.units += item.quantity;
+          entry.revenueMinor += item.quantity * item.unitMinor - item.discountMinor;
+          if (!seen.has(item.productId)) { entry.orders += 1; seen.add(item.productId); }
+          ranked.set(item.productId, entry);
+        }
+      }
+      const items = [...ranked.values()].sort((a, b) => b.revenueMinor - a.revenueMinor || b.units - a.units || a.title.localeCompare(b.title)).slice(0, Number(params.limit ?? 10));
+      return { from, to, currency: data.store.currency, items };
+    }
     case "analytics.sales": {
       const from = String(params.from), to = String(params.to);
       const byDay = new Map<string, { day: string; orders: number; revenueMinor: number; units: number }>();

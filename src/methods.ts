@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Scope } from "./scopes";
 import type {
-  Customer, InventoryMovement, JsonValue, Order, Page, Product, Promotion,
-  SalesReport, StorageEntry, Store, TrafficReport, Variant,
+  Customer, InventoryMovement, JsonValue, LowStockItem, Order, Page, Product, Promotion,
+  SalesReport, StorageEntry, Store, TopProductsReport, TrafficReport, Variant,
 } from "./types";
 
 /**
@@ -91,6 +91,12 @@ export const methods = {
     params: z.object({ search: z.string().max(100).optional(), tag: tag.optional(), limit, offset }).strict(),
     example: { params: { tag: "wholesale" }, result: { items: [customer], total: 1, offset: 0, limit: 50 } satisfies Page<Customer> as Page<Customer> },
   }),
+  "customers.get": method({
+    scope: "read_customers",
+    summary: "One customer, with tags, notes and the version to pass to customers.update.",
+    params: z.object({ id: uuid }).strict(),
+    example: { params: { id: "c41e9b0d-2a7f-4c3e-b1d8-6f5a4e3d2c1b" }, result: customer },
+  }),
   "customers.update": method({
     scope: "write_customers",
     writes: true,
@@ -103,6 +109,12 @@ export const methods = {
     summary: "Recorded stock changes, newest first.",
     params: z.object({ productId: uuid.optional(), since: day.optional(), limit, offset }).strict(),
     example: { params: { productId: "0d6f3a52-8c1e-4b7a-9d2f-5e8a1c3b7f40" }, result: { items: [] as InventoryMovement[], total: 0, offset: 0, limit: 50 } satisfies Page<InventoryMovement> as Page<InventoryMovement> },
+  }),
+  "inventory.lowStock": method({
+    scope: "read_inventory",
+    summary: "Active products and variants with stock at or under a threshold (default 5), lowest first.",
+    params: z.object({ threshold: z.number().int().min(0).max(100000).default(5), limit, offset }).strict(),
+    example: { params: { threshold: 3 }, result: { items: [{ productId: "0d6f3a52-8c1e-4b7a-9d2f-5e8a1c3b7f40", variantId: null, title: "Linen apron", sku: "APR-01", stock: 2 }], total: 1, offset: 0, limit: 50, threshold: 3 } as Page<LowStockItem> & { threshold: number } },
   }),
   "promotions.list": method({
     scope: "read_promotions",
@@ -121,6 +133,12 @@ export const methods = {
     summary: "Storefront visits by day for the last 7, 30 or 90 days.",
     params: z.object({ days: z.union([z.literal(7), z.literal(30), z.literal(90)]).default(30) }).strict(),
     example: { params: { days: 30 }, result: { days: [], totals: { sessions: 0, pageViews: 0, purchases: 0, conversionRate: null } } satisfies TrafficReport as TrafficReport },
+  }),
+  "analytics.topProducts": method({
+    scope: "read_analytics",
+    summary: "Best-selling products for a period of up to 366 days, by revenue after line discounts.",
+    params: z.object({ from: day, to: day, limit: z.number().int().min(1).max(50).default(10) }).strict().refine(({ from, to }) => from <= to && Date.parse(to) - Date.parse(from) <= 366 * 86400000, "Choose a period of up to 366 days."),
+    example: { params: { from: "2026-11-01", to: "2026-11-30", limit: 5 }, result: { from: "2026-11-01", to: "2026-11-30", currency: "GBP", items: [{ productId: "0d6f3a52-8c1e-4b7a-9d2f-5e8a1c3b7f40", title: "Linen apron", sku: "APR-01", units: 18, revenueMinor: 50400, orders: 15 }] } satisfies TopProductsReport as TopProductsReport },
   }),
   "storage.get": method({
     scope: "app_storage",

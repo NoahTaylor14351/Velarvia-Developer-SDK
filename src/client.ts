@@ -50,12 +50,13 @@ export function createClient(transport: Transport, host: HostActions = {}) {
     products: { list: fn("products.list"), get: (params: MethodParams<"products.get">) => call("products.get", params), update: (params: MethodParams<"products.update">) => call("products.update", params) },
     variants: { list: (params?: MethodParams<"variants.list">) => call("variants.list", params) },
     orders: { list: fn("orders.list"), get: (params: MethodParams<"orders.get">) => call("orders.get", params) },
-    customers: { list: fn("customers.list"), update: (params: MethodParams<"customers.update">) => call("customers.update", params) },
-    inventory: { movements: (params?: MethodParams<"inventory.movements">) => call("inventory.movements", params) },
+    customers: { list: fn("customers.list"), get: (params: MethodParams<"customers.get">) => call("customers.get", params), update: (params: MethodParams<"customers.update">) => call("customers.update", params) },
+    inventory: { movements: (params?: MethodParams<"inventory.movements">) => call("inventory.movements", params), lowStock: (params?: MethodParams<"inventory.lowStock">) => call("inventory.lowStock", params) },
     promotions: { list: () => call("promotions.list", {}) },
     analytics: {
       sales: (params: MethodParams<"analytics.sales">) => call("analytics.sales", params),
       traffic: (params?: MethodParams<"analytics.traffic">) => call("analytics.traffic", params),
+      topProducts: (params: MethodParams<"analytics.topProducts">) => call("analytics.topProducts", params),
     },
     storage: {
       get: async <T extends JsonValue = JsonValue>(key: string): Promise<T | null> => {

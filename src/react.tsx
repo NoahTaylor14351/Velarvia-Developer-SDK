@@ -37,21 +37,22 @@ export type QueryState<T> = { data: T | undefined; error: Error | null; loading:
  */
 export function useQuery<T>(load: (client: VelarviaClient) => Promise<T>, keys: readonly unknown[] = []): QueryState<T> {
   const { client } = useApp();
-  const [state, setState] = useState<{ data: T | undefined; error: Error | null; loading: boolean }>({ data: undefined, error: null, loading: true });
   const [attempt, setAttempt] = useState(0);
   const loader = useRef(load);
   useEffect(() => { loader.current = load; });
-  const key = JSON.stringify(keys);
+  // Loading is derived: the request is in flight until an answer for this exact request arrives.
+  const request = `${attempt}:${JSON.stringify(keys)}`;
+  const [state, setState] = useState<{ data: T | undefined; error: Error | null; settled: string | null }>({ data: undefined, error: null, settled: null });
   useEffect(() => {
     let live = true;
-    setState((previous) => ({ ...previous, loading: true, error: null }));
     loader.current(client).then(
-      (data) => live && setState({ data, error: null, loading: false }),
-      (error: unknown) => live && setState((previous) => ({ data: previous.data, error: error instanceof Error ? error : Error(String(error)), loading: false })),
+      (data) => live && setState({ data, error: null, settled: request }),
+      (error: unknown) => live && setState((previous) => ({ data: previous.data, error: error instanceof Error ? error : Error(String(error)), settled: request })),
     );
     return () => { live = false; };
-  }, [client, key, attempt]);
-  return { ...state, reload: useCallback(() => setAttempt((value) => value + 1), []) };
+  }, [client, request]);
+  const loading = state.settled !== request;
+  return { data: state.data, error: loading ? null : state.error, loading, reload: useCallback(() => setAttempt((value) => value + 1), []) };
 }
 
 /** Runs a change and tracks whether it is in progress or failed. */
